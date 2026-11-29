@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.subtrack.core.common"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
