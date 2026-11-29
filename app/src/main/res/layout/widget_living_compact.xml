@@ -7,7 +7,7 @@
     android:clipToOutline="true"
     android:foreground="?android:attr/selectableItemBackground">
 
-    <!-- Subtle ambient silk-waves + Living Stack Mood surface clipped to system widget corners -->
+    <!-- Pure flat Color-Block Living Stack Mood surface clipped to system widget corners -->
     <ImageView
         android:id="@+id/widget_hero_backdrop"
         android:layout_width="match_parent"
@@ -53,51 +53,36 @@
                     android:src="@drawable/bg_widget_pill_mask"
                     android:tintMode="src_in" />
 
-                <TextView
+                <ImageView
                     android:id="@+id/widget_status_pill_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:maxLines="1"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@null"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="3dp"
-                    android:text="4 active"
-                    android:textColor="@color/widget_text_primary"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
+                    android:scaleType="fitCenter" />
             </RelativeLayout>
         </LinearLayout>
 
-        <!-- Eyebrow + Effective Monthly spend -->
-        <TextView
+        <!-- Eyebrow + Effective Monthly spend (Google Sans Flex rendered at exact device DPI) -->
+        <ImageView
             android:id="@+id/widget_eyebrow"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="9dp"
-            android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.09"
-            android:maxLines="1"
-            android:text="EFFECTIVE MONTHLY"
-            android:textColor="@color/widget_text_secondary"
-            android:textSize="9sp"
-            android:textStyle="bold" />
+            android:adjustViewBounds="true"
+            android:contentDescription="@null"
+            android:scaleType="fitStart" />
 
-        <TextView
+        <ImageView
             android:id="@+id/widget_monthly_amount"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
-            android:ellipsize="end"
-            android:fontFamily="sans-serif-black"
-            android:fontFeatureSettings="tnum"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:text="¥3,632"
-            android:textColor="@color/widget_text_primary"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:adjustViewBounds="true"
+            android:contentDescription="@null"
+            android:scaleType="fitStart" />
 
         <!-- Bottom row: Next-up summary + slim rhythm strip on left, scalloped SAVE seal on right -->
         <LinearLayout
@@ -115,17 +100,13 @@
                 android:orientation="vertical"
                 android:paddingBottom="2dp">
 
-                <TextView
+                <ImageView
                     android:id="@+id/widget_next_caption"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:maxLines="1"
-                    android:text="Disney+ · 2d"
-                    android:textColor="@color/widget_text_primary"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@null"
+                    android:scaleType="fitStart" />
 
                 <ImageView
                     android:id="@+id/widget_rhythm_strip"
@@ -136,65 +117,13 @@
                     android:scaleType="fitXY" />
             </LinearLayout>
 
-            <FrameLayout
+            <ImageView
                 android:id="@+id/widget_seal_box"
                 android:layout_width="54dp"
                 android:layout_height="54dp"
-                android:layout_marginStart="6dp">
-
-                <ImageView
-                    android:id="@+id/widget_seal_bg"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/widget_cookie12_seal"
-                    android:tintMode="src_in" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="4dp">
-
-                    <TextView
-                        android:id="@+id/widget_seal_top"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:includeFontPadding="false"
-                        android:letterSpacing="0.06"
-                        android:text="SAVE"
-                        android:textColor="@color/widget_accent_on"
-                        android:textSize="7.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/widget_seal_amount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:fontFamily="sans-serif-black"
-                        android:fontFeatureSettings="tnum"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:text="¥7,894"
-                        android:textColor="@color/widget_accent_on"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/widget_seal_sub"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif"
-                        android:includeFontPadding="false"
-                        android:text="/yr"
-                        android:textColor="@color/widget_accent_on"
-                        android:textSize="7.5sp" />
-                </LinearLayout>
-            </FrameLayout>
+                android:layout_marginStart="6dp"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

@@ -9,9 +9,9 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.FontRes
 import com.subtrack.app.MainActivity
 import com.subtrack.app.R
 import com.subtrack.app.notification.ExpressiveNotificationArt
@@ -30,6 +30,7 @@ import com.subtrack.core.domain.model.CyclePhase
 import com.subtrack.core.domain.model.CycleStatus
 import com.subtrack.core.domain.model.PortfolioSummary
 import com.subtrack.core.domain.model.Subscription
+import com.subtrack.core.ui.R as CoreUiR
 import com.subtrack.core.ui.theme.BrandColorHarmonizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -219,17 +220,36 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                 }
                 val pillRgb = if (isDark) 0xFF000000.toInt() else 0xFFFFFFFF.toInt()
                 setMaskTint(R.id.widget_status_pill_bg, pillRgb, if (isDark) 76 else 58)
-                setTextViewText(R.id.widget_status_pill_text, pillText)
-                setTextColor(R.id.widget_status_pill_text, inkPrimary)
+                setFlexText(
+                    context = context,
+                    viewId = R.id.widget_status_pill_text,
+                    text = pillText,
+                    fontResId = CoreUiR.font.google_sans_flex_bold,
+                    textSizeSp = 10.5f,
+                    colorArgb = inkPrimary,
+                    maxWidthDp = 100f
+                )
 
-                setTextViewText(R.id.widget_eyebrow, if (hasSavings) "EFFECTIVE MONTHLY" else "MONTHLY SPEND")
-                setTextColor(R.id.widget_eyebrow, inkSecondary)
-                setTextViewText(R.id.widget_monthly_amount, monthlyFormatted)
-                setTextColor(R.id.widget_monthly_amount, inkPrimary)
-                setTextViewTextSize(
-                    R.id.widget_monthly_amount,
-                    TypedValue.COMPLEX_UNIT_SP,
-                    if (monthlyFormatted.length > 7) 21f else 24f
+                val eyebrowText = if (hasSavings) "EFFECTIVE MONTHLY" else "MONTHLY SPEND"
+                setFlexText(
+                    context = context,
+                    viewId = R.id.widget_eyebrow,
+                    text = eyebrowText,
+                    fontResId = CoreUiR.font.google_sans_flex_bold,
+                    textSizeSp = 9f,
+                    colorArgb = inkSecondary,
+                    maxWidthDp = 144f,
+                    letterSpacing = 0.09f
+                )
+                setFlexText(
+                    context = context,
+                    viewId = R.id.widget_monthly_amount,
+                    text = monthlyFormatted,
+                    fontResId = CoreUiR.font.google_sans_flex_wide_extrabold,
+                    textSizeSp = if (monthlyFormatted.length > 7) 21f else 24f,
+                    colorArgb = inkPrimary,
+                    maxWidthDp = 144f,
+                    tabularNumbers = true
                 )
 
                 val nextCaption = when {
@@ -237,8 +257,15 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                     soonest.phase == CyclePhase.BLACKOUT -> "${soonest.subscription.name} · ${soonest.daysRemainingInPhase}d off"
                     else -> "${soonest.subscription.name} · ${soonest.daysRemainingInPhase}d"
                 }
-                setTextViewText(R.id.widget_next_caption, nextCaption)
-                setTextColor(R.id.widget_next_caption, inkPrimary)
+                setFlexText(
+                    context = context,
+                    viewId = R.id.widget_next_caption,
+                    text = nextCaption,
+                    fontResId = CoreUiR.font.google_sans_flex_wide_bold,
+                    textSizeSp = 11f,
+                    colorArgb = inkPrimary,
+                    maxWidthDp = 86f
+                )
 
                 if (soonest != null) {
                     val strip = ExpressiveWidgetArt.renderMiniRhythmStripBitmap(
@@ -253,6 +280,7 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                 }
 
                 bindSavingsSeal(
+                    context = context,
                     views = this,
                     showSeal = showSeal,
                     sealTopLabel = sealTopLabel,
@@ -269,6 +297,7 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                 setOnClickPendingIntent(R.id.widget_hero_section, openDashboardIntent)
 
                 bindHeroSummaryText(
+                    context = context,
                     views = this,
                     summary = summary,
                     monthlyFormatted = monthlyFormatted,
@@ -276,9 +305,13 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                     hasSavings = hasSavings,
                     inkPrimary = inkPrimary,
                     inkSecondary = inkSecondary,
-                    accentPrimary = sealPrimary
+                    accentPrimary = sealPrimary,
+                    eyebrowSp = 9.5f,
+                    amountSp = 28f,
+                    heroMaxWidthDp = 236f
                 )
                 bindSavingsSeal(
+                    context = context,
                     views = this,
                     showSeal = showSeal,
                     sealTopLabel = sealTopLabel,
@@ -321,11 +354,25 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                     } else {
                         "Always on · ${sub.billingPeriod.name.lowercase()}"
                     }
-                    setTextViewText(R.id.widget_next_title, nextLabel)
-                    setTextColor(R.id.widget_next_title, rowPrimary)
+                    setFlexText(
+                        context = context,
+                        viewId = R.id.widget_next_title,
+                        text = nextLabel,
+                        fontResId = CoreUiR.font.google_sans_flex_wide_bold,
+                        textSizeSp = 12f,
+                        colorArgb = rowPrimary,
+                        maxWidthDp = 178f
+                    )
                     setViewVisibility(R.id.widget_next_sub, View.VISIBLE)
-                    setTextViewText(R.id.widget_next_sub, subCaption)
-                    setTextColor(R.id.widget_next_sub, rowSecondary)
+                    setFlexText(
+                        context = context,
+                        viewId = R.id.widget_next_sub,
+                        text = subCaption,
+                        fontResId = CoreUiR.font.google_sans_flex_regular,
+                        textSizeSp = 10.5f,
+                        colorArgb = rowSecondary,
+                        maxWidthDp = 178f
+                    )
 
                     val strip = ExpressiveWidgetArt.renderMiniRhythmStripBitmap(
                         status = soonest,
@@ -347,8 +394,15 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                     setViewVisibility(R.id.widget_next_badge, View.GONE)
                     setViewVisibility(R.id.widget_next_sub, View.GONE)
                     setViewVisibility(R.id.widget_rhythm_strip, View.GONE)
-                    setTextViewText(R.id.widget_next_title, "Tap to add your first subscription offline")
-                    setTextColor(R.id.widget_next_title, rowSecondary)
+                    setFlexText(
+                        context = context,
+                        viewId = R.id.widget_next_title,
+                        text = "Tap to add your first subscription offline",
+                        fontResId = CoreUiR.font.google_sans_flex_medium,
+                        textSizeSp = 12f,
+                        colorArgb = rowSecondary,
+                        maxWidthDp = 280f
+                    )
                     setOnClickPendingIntent(R.id.widget_next_card, openDashboardIntent)
                 }
             }
@@ -362,6 +416,7 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                 setOnClickPendingIntent(R.id.widget_hero_section, openDashboardIntent)
 
                 bindHeroSummaryText(
+                    context = context,
                     views = this,
                     summary = summary,
                     monthlyFormatted = monthlyFormatted,
@@ -369,9 +424,13 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                     hasSavings = hasSavings,
                     inkPrimary = inkPrimary,
                     inkSecondary = inkSecondary,
-                    accentPrimary = sealPrimary
+                    accentPrimary = sealPrimary,
+                    eyebrowSp = 9f,
+                    amountSp = 26f,
+                    heroMaxWidthDp = 222f
                 )
                 bindSavingsSeal(
+                    context = context,
                     views = this,
                     showSeal = showSeal,
                     sealTopLabel = sealTopLabel,
@@ -418,7 +477,15 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
 
                 if (visible.isEmpty()) {
                     setViewVisibility(R.id.widget_empty_rows_text, View.VISIBLE)
-                    setTextColor(R.id.widget_empty_rows_text, rowSubColor)
+                    setFlexText(
+                        context = context,
+                        viewId = R.id.widget_empty_rows_text,
+                        text = "Tap to build your offline stack",
+                        fontResId = CoreUiR.font.google_sans_flex_medium,
+                        textSizeSp = 12.5f,
+                        colorArgb = rowSubColor,
+                        maxWidthDp = 280f
+                    )
                     setOnClickPendingIntent(R.id.widget_empty_rows_text, openDashboardIntent)
                     rowSpecs.forEach { setViewVisibility(it.root, View.GONE) }
                 } else {
@@ -452,13 +519,27 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                             )
                             setImageViewBitmap(ids.badge, badge)
 
-                            setTextViewText(ids.name, sub.name)
-                            setTextColor(ids.name, rowNameColor)
+                            setFlexText(
+                                context = context,
+                                viewId = ids.name,
+                                text = sub.name,
+                                fontResId = CoreUiR.font.google_sans_flex_wide_bold,
+                                textSizeSp = 13f,
+                                colorArgb = rowNameColor,
+                                maxWidthDp = 186f
+                            )
 
                             val priceStr = MoneyFormatter.format(sub.cost, sub.currency)
                             val cadence = if (sub.isRotating) "${sub.totalCycleDays}d cycle" else "Always"
-                            setTextViewText(ids.sub, "$priceStr · $cadence")
-                            setTextColor(ids.sub, rowSubColor)
+                            setFlexText(
+                                context = context,
+                                viewId = ids.sub,
+                                text = "$priceStr · $cadence",
+                                fontResId = CoreUiR.font.google_sans_flex_regular,
+                                textSizeSp = 10.5f,
+                                colorArgb = rowSubColor,
+                                maxWidthDp = 186f
+                            )
 
                             val pillText = when {
                                 status.phase == CyclePhase.BLACKOUT -> "Paused · ${status.daysRemainingInPhase}d"
@@ -466,8 +547,15 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
                                 else -> "${status.daysRemainingInPhase}d left"
                             }
                             setMaskTint(ids.pillBg, ExpressiveNotificationArt.toArgb(palette.container), if (isDark) 225 else 242)
-                            setTextViewText(ids.pillText, pillText)
-                            setTextColor(ids.pillText, ExpressiveNotificationArt.toArgb(palette.content))
+                            setFlexText(
+                                context = context,
+                                viewId = ids.pillText,
+                                text = pillText,
+                                fontResId = CoreUiR.font.google_sans_flex_bold,
+                                textSizeSp = 10.5f,
+                                colorArgb = ExpressiveNotificationArt.toArgb(palette.content),
+                                maxWidthDp = 96f
+                            )
 
                             setOnClickPendingIntent(
                                 ids.root,
@@ -485,6 +573,7 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
     }
 
     private fun bindHeroSummaryText(
+        context: Context,
         views: RemoteViews,
         summary: PortfolioSummary,
         monthlyFormatted: String,
@@ -492,13 +581,33 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
         hasSavings: Boolean,
         inkPrimary: Int,
         inkSecondary: Int,
-        accentPrimary: Int
+        accentPrimary: Int,
+        eyebrowSp: Float,
+        amountSp: Float,
+        heroMaxWidthDp: Float
     ) {
-        views.setTextViewText(R.id.widget_eyebrow, if (hasSavings) "EFFECTIVE MONTHLY" else "MONTHLY SPEND")
-        views.setTextColor(R.id.widget_eyebrow, inkSecondary)
+        val eyebrowText = if (hasSavings) "EFFECTIVE MONTHLY" else "MONTHLY SPEND"
+        views.setFlexText(
+            context = context,
+            viewId = R.id.widget_eyebrow,
+            text = eyebrowText,
+            fontResId = CoreUiR.font.google_sans_flex_bold,
+            textSizeSp = eyebrowSp,
+            colorArgb = inkSecondary,
+            maxWidthDp = (heroMaxWidthDp - 26f).coerceAtLeast(120f),
+            letterSpacing = 0.10f
+        )
 
-        views.setTextViewText(R.id.widget_monthly_amount, monthlyFormatted)
-        views.setTextColor(R.id.widget_monthly_amount, inkPrimary)
+        views.setFlexText(
+            context = context,
+            viewId = R.id.widget_monthly_amount,
+            text = monthlyFormatted,
+            fontResId = CoreUiR.font.google_sans_flex_wide_extrabold,
+            textSizeSp = amountSp,
+            colorArgb = inkPrimary,
+            maxWidthDp = heroMaxWidthDp,
+            tabularNumbers = true
+        )
 
         val pctOff = summary.overallSavingsPercentage.roundToInt()
         val subLine = when {
@@ -509,8 +618,15 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
             }
             else -> "${summary.activeCount} active service${if (summary.activeCount == 1) "" else "s"}"
         }
-        views.setTextViewText(R.id.widget_savings_subtitle, subLine)
-        views.setTextColor(R.id.widget_savings_subtitle, inkSecondary)
+        views.setFlexText(
+            context = context,
+            viewId = R.id.widget_savings_subtitle,
+            text = subLine,
+            fontResId = CoreUiR.font.google_sans_flex_medium,
+            textSizeSp = 11f,
+            colorArgb = inkSecondary,
+            maxWidthDp = heroMaxWidthDp
+        )
 
         val hasSpendWave = summary.totalSubscriptions > 0 && summary.totalMonthlyOptimizedCost > 0.5
         val hasSavingsSplit = hasSavings && summary.totalMonthlyStandardCost > summary.totalMonthlyOptimizedCost
@@ -534,6 +650,7 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
     }
 
     private fun bindSavingsSeal(
+        context: Context,
         views: RemoteViews,
         showSeal: Boolean,
         sealTopLabel: String,
@@ -546,20 +663,44 @@ class SubCyclerWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_seal_box, View.GONE)
             return
         }
+        val subLabel = if (compact) "/yr" else "per year"
+        val sealBitmap = ExpressiveWidgetArt.renderSavingsSealBitmap(
+            context = context,
+            topLabel = sealTopLabel,
+            amountText = savingsAmount,
+            subLabel = subLabel,
+            sealArgb = accentPrimary,
+            onSealArgb = accentOnPrimary,
+            compact = compact
+        )
         views.setViewVisibility(R.id.widget_seal_box, View.VISIBLE)
-        views.setMaskTint(R.id.widget_seal_bg, accentPrimary, 255)
-        views.setTextViewText(R.id.widget_seal_top, sealTopLabel)
-        views.setTextColor(R.id.widget_seal_top, (accentOnPrimary and 0x00FFFFFF) or (0xC8 shl 24))
-        views.setTextViewText(R.id.widget_seal_amount, savingsAmount)
-        views.setTextColor(R.id.widget_seal_amount, accentOnPrimary)
-        val amountSizeSp = when {
-            compact && savingsAmount.length >= 6 -> 9.5f
-            compact -> 11f
-            savingsAmount.length >= 7 -> 11f
-            else -> 13f
-        }
-        views.setTextViewTextSize(R.id.widget_seal_amount, TypedValue.COMPLEX_UNIT_SP, amountSizeSp)
-        views.setTextColor(R.id.widget_seal_sub, (accentOnPrimary and 0x00FFFFFF) or (0xC8 shl 24))
+        views.setImageViewBitmap(R.id.widget_seal_box, sealBitmap)
+        views.setContentDescription(R.id.widget_seal_box, "$sealTopLabel $savingsAmount $subLabel")
+    }
+
+    private fun RemoteViews.setFlexText(
+        context: Context,
+        viewId: Int,
+        text: String,
+        @FontRes fontResId: Int,
+        textSizeSp: Float,
+        colorArgb: Int,
+        maxWidthDp: Float = 0f,
+        letterSpacing: Float = 0f,
+        tabularNumbers: Boolean = false
+    ) {
+        val bmp = ExpressiveWidgetArt.renderWidgetTextBitmap(
+            context = context,
+            text = text,
+            fontResId = fontResId,
+            textSizeSp = textSizeSp,
+            colorArgb = colorArgb,
+            maxWidthDp = maxWidthDp,
+            letterSpacing = letterSpacing,
+            tabularNumbers = tabularNumbers
+        )
+        setImageViewBitmap(viewId, bmp)
+        setContentDescription(viewId, text)
     }
 
     /**
