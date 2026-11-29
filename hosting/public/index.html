@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SubCycler — Pause. Binge. Save.</title>
+  <meta name="description" content="SubCycler is a 100% offline Android app for rotating subscriptions on intentional active and break cycles." />
+  <meta name="theme-color" content="#00764E" />
+  <style>
+    :root {
+      --bg: #f3f5f4;
+      --surface: #ffffff;
+      --hero: #00764e;
+      --accent: #007e54;
+      --pop: #d4ff5e;
+      --pop-ink: #162400;
+      --ink: #0f1413;
+      --muted: #4b5753;
+      --border: #cdd6d2;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0f11;
+        --surface: #161a1d;
+        --hero: #066646;
+        --accent: #22f09e;
+        --pop: #d4ff5e;
+        --pop-ink: #162400;
+        --ink: #f2f6f5;
+        --muted: #97a39f;
+        --border: #283036;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 32px 28px;
+      text-align: center;
+    }
+
+    .logo {
+      display: inline-grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      letter-spacing: -0.03em;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .tagline {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.96rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.94rem;
+    }
+
+    .btn-primary {
+      background: var(--hero);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--pop);
+      color: var(--pop-ink);
+    }
+
+    .meta {
+      margin-top: 22px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">
+      <svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="18" fill="#03261A" />
+        <g transform="translate(32 32)">
+          <path d="M-9 -10 C-7 -24, 3 -27, 10 -21 C20 -14, 22 1, 13 9 C7 14, -3 10, -8 3 C-11 -3, -11 -7, -9 -10 Z" fill="#008A5A" transform="rotate(120)" />
+          <path d="M-9 -10 C-7 -24, 3 -27, 10 -21 C20 -14, 22 1, 13 9 C7 14, -3 10, -8 3 C-11 -3, -11 -7, -9 -10 Z" fill="#22F09E" stroke="#03261A" stroke-width="1.6" transform="rotate(240)" />
+          <path d="M-9 -10 C-7 -24, 3 -27, 10 -21 C20 -14, 22 1, 13 9 C7 14, -3 10, -8 3 C-11 -3, -11 -7, -9 -10 Z" fill="#D4FF5E" stroke="#03261A" stroke-width="1.6" />
+          <circle r="12.8" fill="#03261A" />
+          <rect x="-7" y="-4.2" width="14" height="10" rx="3" fill="none" stroke="#EEFFF7" stroke-width="2.4" />
+          <circle cx="-3.3" cy="-6.2" r="1.5" fill="#EEFFF7" />
+          <circle cx="3.3" cy="-6.2" r="1.5" fill="#EEFFF7" />
+          <path d="M-3.5 1.3 C-1.2 -0.8, 1.2 2.8, 3.5 0.6" fill="none" stroke="#D4FF5E" stroke-width="2" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+    <h1>Sub<span>Cycler</span></h1>
+    <div class="tagline">Pause. Binge. Save.</div>
+    <p>
+      A 100% offline subscription rotation planner for Android. Keep your favorite services on smart active &amp; break cycles with zero accounts, zero cloud tracking, and zero internet permission.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/privacy">Read Privacy Policy</a>
+      <a class="btn btn-secondary" href="mailto:safal.sharma.ss@gmail.com">Contact Support</a>
+    </div>
+    <div class="meta">Android Package: <code>dif.subcycler</code> · By DiF</div>
+  </main>
+</body>
+</html>
