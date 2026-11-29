@@ -73,7 +73,7 @@ class CalendarReconciliationWorker @AssistedInject constructor(
     }
 
     companion object {
-        const val UNIQUE_PERIODIC_WORK_NAME = "com.subtrack.app.worker.CalendarReconciliationWorker"
+        const val UNIQUE_PERIODIC_WORK_NAME = "dif.subcycler.worker.CalendarReconciliationWorker"
         const val UNIQUE_IMMEDIATE_WORK_NAME = "${UNIQUE_PERIODIC_WORK_NAME}_immediate"
     }
 }

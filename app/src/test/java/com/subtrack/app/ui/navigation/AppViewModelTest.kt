@@ -38,8 +38,7 @@ class AppViewModelTest {
     fun emptyFreshInstallShowsOnboarding() = runTest(dispatcher) {
         val viewModel = AppViewModel(
             subscriptionRepository = FakeSubscriptionRepository(),
-            userPreferencesRepository = FakeUserPreferencesRepository(),
-            appLaunchConfig = AppLaunchConfig(forceOnboardingOnEveryLaunch = false)
+            userPreferencesRepository = FakeUserPreferencesRepository()
         )
 
         advanceUntilIdle()
@@ -53,8 +52,7 @@ class AppViewModelTest {
             subscriptionRepository = FakeSubscriptionRepository(),
             userPreferencesRepository = FakeUserPreferencesRepository(
                 initialPreferences = UserPreferences(isOnboardingCompleted = true)
-            ),
-            appLaunchConfig = AppLaunchConfig(forceOnboardingOnEveryLaunch = false)
+            )
         )
 
         advanceUntilIdle()
@@ -78,8 +76,7 @@ class AppViewModelTest {
         val preferences = FakeUserPreferencesRepository()
         val viewModel = AppViewModel(
             subscriptionRepository = subscriptions,
-            userPreferencesRepository = preferences,
-            appLaunchConfig = AppLaunchConfig(forceOnboardingOnEveryLaunch = false)
+            userPreferencesRepository = preferences
         )
 
         advanceUntilIdle()
@@ -89,30 +86,21 @@ class AppViewModelTest {
     }
 
     @Test
-    fun testingOverrideShowsOnboardingForCompletedPopulatedInstall() = runTest(dispatcher) {
-        val subscriptions = FakeSubscriptionRepository().apply {
-            setSubscriptions(
-                listOf(
-                    Subscription(
-                        name = "Existing service",
-                        cost = 9.99,
-                        startDate = LocalDate.of(2026, 8, 1)
-                    )
-                )
-            )
-        }
+    fun openOnboardingAndFinishTransitionsCleanly() = runTest(dispatcher) {
         val viewModel = AppViewModel(
-            subscriptionRepository = subscriptions,
+            subscriptionRepository = FakeSubscriptionRepository(),
             userPreferencesRepository = FakeUserPreferencesRepository(
                 initialPreferences = UserPreferences(isOnboardingCompleted = true)
-            ),
-            appLaunchConfig = AppLaunchConfig(forceOnboardingOnEveryLaunch = true)
+            )
         )
 
+        advanceUntilIdle()
+        assertEquals(AppLaunchState.MAIN_CONTENT, viewModel.launchState.value)
+
+        viewModel.openOnboarding()
         assertEquals(AppLaunchState.ONBOARDING, viewModel.launchState.value)
 
         viewModel.onOnboardingFinished()
-
         assertEquals(AppLaunchState.MAIN_CONTENT, viewModel.launchState.value)
     }
 
@@ -156,8 +144,7 @@ class AppViewModelTest {
         )
         val viewModel = AppViewModel(
             subscriptionRepository = subscriptions,
-            userPreferencesRepository = preferences,
-            appLaunchConfig = AppLaunchConfig(forceOnboardingOnEveryLaunch = false)
+            userPreferencesRepository = preferences
         )
 
         val state = viewModel.dockMood.first { it.activeSubscriptions.isNotEmpty() }
@@ -175,8 +162,7 @@ class AppViewModelTest {
         )
         val viewModel = AppViewModel(
             subscriptionRepository = FakeSubscriptionRepository(),
-            userPreferencesRepository = preferences,
-            appLaunchConfig = AppLaunchConfig(forceOnboardingOnEveryLaunch = false)
+            userPreferencesRepository = preferences
         )
 
         viewModel.setLauncherIcon(com.subtrack.core.domain.model.AppLauncherIcon.CINEMA)

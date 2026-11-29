@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
@@ -7,12 +9,32 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+val keystoreProperties = Properties().apply {
+    val keystoreFile = rootProject.file("keystore.properties")
+    if (keystoreFile.isFile) {
+        keystoreFile.inputStream().use(::load)
+    }
+}
+
+fun releaseSigningValue(propertyKey: String, envKey: String): String? =
+    keystoreProperties.getProperty(propertyKey)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(envKey)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFilePath = releaseSigningValue("storeFile", "SUBCYCLER_KEYSTORE_PATH")
+val releaseStorePassword = releaseSigningValue("storePassword", "SUBCYCLER_KEYSTORE_PASSWORD")
+val releaseKeyAlias = releaseSigningValue("keyAlias", "SUBCYCLER_KEY_ALIAS")
+val releaseKeyPassword = releaseSigningValue("keyPassword", "SUBCYCLER_KEY_PASSWORD")
+val hasReleaseSigning = !releaseStoreFilePath.isNullOrBlank() &&
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
+
 android {
     namespace = "com.subtrack.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.subtrack.app"
+        applicationId = "dif.subcycler"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
@@ -24,14 +46,27 @@ android {
         }
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFilePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug {
-            // Returning users launch directly into their Dashboard; fresh installs still run Onboarding.
-            buildConfigField("boolean", "FORCE_ONBOARDING_ON_EVERY_LAUNCH", "false")
+            isMinifyEnabled = false
         }
         release {
-            buildConfigField("boolean", "FORCE_ONBOARDING_ON_EVERY_LAUNCH", "false")
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -47,7 +82,7 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
+        buildConfig = false
     }
     packaging {
         resources {

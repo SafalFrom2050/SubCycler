@@ -111,14 +111,14 @@ class SubscriptionActionReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_COMPLETE_PROGRESS = "com.subtrack.app.action.COMPLETE_SUBSCRIPTION_PROGRESS"
-        const val ACTION_CANCEL_PROGRESS = "com.subtrack.app.action.CANCEL_SUBSCRIPTION_PROGRESS"
-        const val ACTION_MARK_CANCELLED = "com.subtrack.app.action.MARK_AUTO_RENEW_CANCELLED"
-        const val ACTION_SKIP_BREAK = "com.subtrack.app.action.SKIP_UPCOMING_BREAK"
-        const val ACTION_BANK_AND_RESUME = "com.subtrack.app.action.BANK_AND_RESUME"
-        const val EXTRA_SUBSCRIPTION_ID = "com.subtrack.app.extra.PROGRESS_SUBSCRIPTION_ID"
-        const val EXTRA_ACTION_TYPE = "com.subtrack.app.extra.PROGRESS_ACTION_TYPE"
-        const val EXTRA_NOTIFICATION_ID = "com.subtrack.app.extra.NOTIFICATION_ID"
-        const val EXTRA_IS_PREVIEW = "com.subtrack.app.extra.IS_PREVIEW"
+        const val ACTION_COMPLETE_PROGRESS = "dif.subcycler.action.COMPLETE_SUBSCRIPTION_PROGRESS"
+        const val ACTION_CANCEL_PROGRESS = "dif.subcycler.action.CANCEL_SUBSCRIPTION_PROGRESS"
+        const val ACTION_MARK_CANCELLED = "dif.subcycler.action.MARK_AUTO_RENEW_CANCELLED"
+        const val ACTION_SKIP_BREAK = "dif.subcycler.action.SKIP_UPCOMING_BREAK"
+        const val ACTION_BANK_AND_RESUME = "dif.subcycler.action.BANK_AND_RESUME"
+        const val EXTRA_SUBSCRIPTION_ID = "dif.subcycler.extra.PROGRESS_SUBSCRIPTION_ID"
+        const val EXTRA_ACTION_TYPE = "dif.subcycler.extra.PROGRESS_ACTION_TYPE"
+        const val EXTRA_NOTIFICATION_ID = "dif.subcycler.extra.NOTIFICATION_ID"
+        const val EXTRA_IS_PREVIEW = "dif.subcycler.extra.IS_PREVIEW"
     }
 }
