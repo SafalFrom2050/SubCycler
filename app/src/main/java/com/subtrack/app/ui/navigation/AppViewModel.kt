@@ -39,8 +39,7 @@ data class DockMoodState(
 @HiltViewModel
 class AppViewModel @Inject constructor(
     private val subscriptionRepository: SubscriptionRepository,
-    private val userPreferencesRepository: UserPreferencesRepository,
-    private val appLaunchConfig: AppLaunchConfig
+    private val userPreferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
     private val _launchState = MutableStateFlow(AppLaunchState.LOADING)
@@ -101,11 +100,6 @@ class AppViewModel @Inject constructor(
     }
 
     private fun resolveLaunchState() {
-        if (appLaunchConfig.forceOnboardingOnEveryLaunch) {
-            _launchState.value = AppLaunchState.ONBOARDING
-            return
-        }
-
         viewModelScope.launch {
             try {
                 val preferences = userPreferencesRepository.userPreferences.first()

@@ -7,14 +7,22 @@ import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.TextUtils
+import androidx.annotation.FontRes
+import androidx.core.content.res.ResourcesCompat
 import com.subtrack.app.notification.ExpressiveNotificationArt
 import com.subtrack.core.domain.model.AppLauncherIcon
 import com.subtrack.core.domain.model.CyclePhase
 import com.subtrack.core.domain.model.CycleStatus
 import com.subtrack.core.domain.model.Subscription
+import com.subtrack.core.ui.R as CoreUiR
 import com.subtrack.core.ui.components.drawSubCyclerSwirlLogoOnCanvas
 import com.subtrack.core.ui.theme.BrandColorHarmonizer
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -36,6 +44,227 @@ enum class LivingWidgetSizeTier {
  * - Shape-only scalloped cookie shell + sweeping perimeter ring for `Next Up Cookie`
  */
 object ExpressiveWidgetArt {
+
+    private val typefaceCache = ConcurrentHashMap<Int, Typeface>()
+
+    fun loadWidgetTypeface(context: Context, @FontRes fontResId: Int): Typeface {
+        typefaceCache[fontResId]?.let { return it }
+        val loaded = runCatching { ResourcesCompat.getFont(context, fontResId) }.getOrNull()
+            ?: Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        typefaceCache[fontResId] = loaded
+        return loaded
+    }
+
+    /**
+     * Renders a single line of authentic Google Sans Flex typography at exact physical screen DPI
+     * for cross-process `AppWidgetHostView` / Pixel Launcher `RemoteViews` (where Android blocks
+     * custom `@font` TTF loading inside third-party `TextView`s).
+     */
+    fun renderWidgetTextBitmap(
+        context: Context,
+        text: String,
+        @FontRes fontResId: Int,
+        textSizeSp: Float,
+        colorArgb: Int,
+        maxWidthDp: Float = 0f,
+        letterSpacing: Float = 0f,
+        tabularNumbers: Boolean = false
+    ): Bitmap {
+        val metrics = context.resources.displayMetrics
+        val densityDpi = metrics.densityDpi.coerceAtLeast(160)
+        val density = densityDpi / 160f
+
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            textSize = textSizeSp * density
+            color = colorArgb
+            typeface = loadWidgetTypeface(context, fontResId)
+            if (letterSpacing != 0f) {
+                this.letterSpacing = letterSpacing
+            }
+            if (tabularNumbers) {
+                fontFeatureSettings = "tnum"
+            }
+        }
+
+        val safeText = text.ifEmpty { " " }
+        val renderedText = if (maxWidthDp > 0f) {
+            TextUtils.ellipsize(safeText, paint, maxWidthDp * density, TextUtils.TruncateAt.END).toString()
+        } else {
+            safeText
+        }
+
+        val fm = paint.fontMetrics
+        val padPx = ceil(density * 0.75f).toInt().coerceAtLeast(1)
+        val widthPx = (ceil(paint.measureText(renderedText)).toInt() + padPx * 2).coerceAtLeast(2)
+        val heightPx = (ceil(fm.descent - fm.ascent).toInt() + padPx * 2).coerceAtLeast(2)
+
+        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+        bitmap.density = densityDpi
+        val canvas = Canvas(bitmap)
+        canvas.drawText(renderedText, padPx.toFloat(), padPx - fm.ascent, paint)
+        return bitmap
+    }
+
+    /**
+     * Renders the scalloped 12-petal `SAVE` / `YEARLY` seal with optically centered, auto-fitted
+     * Google Sans Flex typography so even long currency totals never clip inside the petals.
+     */
+    fun renderSavingsSealBitmap(
+        context: Context,
+        topLabel: String,
+        amountText: String,
+        subLabel: String,
+        sealArgb: Int,
+        onSealArgb: Int,
+        compact: Boolean,
+        sizePx: Int = 220
+    ): Bitmap {
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val cx = sizePx / 2f
+        val cy = sizePx / 2f
+
+        val sealPath = ExpressiveNotificationArt.buildScallopedPath(
+            cx = cx,
+            cy = cy,
+            radius = sizePx * 0.485f,
+            petals = 12,
+            amplitudeFraction = 0.068f
+        )
+        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.FILL
+            color = sealArgb
+        }
+        canvas.drawPath(sealPath, fillPaint)
+
+        val secondaryInk = (onSealArgb and 0x00FFFFFF) or (0xCC shl 24)
+        val maxTextW = sizePx * 0.70f
+
+        val topPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            color = secondaryInk
+            textAlign = Paint.Align.CENTER
+            typeface = loadWidgetTypeface(context, CoreUiR.font.google_sans_flex_bold)
+            textSize = sizePx * (if (compact) 0.125f else 0.115f)
+            letterSpacing = 0.08f
+        }
+        val amountPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            color = onSealArgb
+            textAlign = Paint.Align.CENTER
+            typeface = loadWidgetTypeface(context, CoreUiR.font.google_sans_flex_wide_extrabold)
+            fontFeatureSettings = "tnum"
+            textSize = sizePx * (if (compact) 0.21f else 0.205f)
+        }
+        val measuredAmountW = amountPaint.measureText(amountText)
+        if (measuredAmountW > maxTextW && measuredAmountW > 0f) {
+            amountPaint.textSize = amountPaint.textSize * (maxTextW / measuredAmountW)
+        }
+
+        val subPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            color = secondaryInk
+            textAlign = Paint.Align.CENTER
+            typeface = loadWidgetTypeface(context, CoreUiR.font.google_sans_flex_medium)
+            textSize = sizePx * (if (compact) 0.125f else 0.115f)
+        }
+
+        val amtFm = amountPaint.fontMetrics
+        val amtBaseline = cy - (amtFm.ascent + amtFm.descent) / 2f
+        val topBaseline = amtBaseline + amtFm.ascent - sizePx * 0.045f
+        val subFm = subPaint.fontMetrics
+        val subBaseline = amtBaseline + amtFm.descent - subFm.ascent + sizePx * 0.025f
+
+        canvas.drawText(topLabel, cx, topBaseline, topPaint)
+        canvas.drawText(amountText, cx, amtBaseline, amountPaint)
+        canvas.drawText(subLabel, cx, subBaseline, subPaint)
+
+        return bitmap
+    }
+
+    /**
+     * Renders the complete **Next Up Cookie** widget artwork (`480×480` transparent-corner
+     * scalloped silhouette + perimeter progress arc + optically centered Google Sans Flex
+     * countdown stack) with zero extra IPC overhead.
+     */
+    fun renderNextUpCookieBitmap(
+        context: Context,
+        soonest: CycleStatus?,
+        serviceName: String,
+        countdownText: String,
+        captionText: String,
+        inkArgb: Int,
+        secondaryInkArgb: Int,
+        launcherIcon: AppLauncherIcon,
+        isDark: Boolean,
+        useStackMood: Boolean = true,
+        activeSubscriptionsForMood: List<Subscription> = emptyList(),
+        sizePx: Int = 480
+    ): Bitmap {
+        val bitmap = renderNextUpCookieShellBitmap(
+            soonest = soonest,
+            launcherIcon = launcherIcon,
+            isDark = isDark,
+            useStackMood = useStackMood,
+            activeSubscriptionsForMood = activeSubscriptionsForMood,
+            sizePx = sizePx
+        )
+        val canvas = Canvas(bitmap)
+        val cx = sizePx / 2f
+        val cy = sizePx / 2f
+
+        val servicePaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            color = secondaryInkArgb
+            textAlign = Paint.Align.CENTER
+            typeface = loadWidgetTypeface(context, CoreUiR.font.google_sans_flex_wide_bold)
+            textSize = sizePx * 0.072f
+        }
+        val ellipsizedService = TextUtils.ellipsize(
+            serviceName,
+            servicePaint,
+            sizePx * 0.50f,
+            TextUtils.TruncateAt.END
+        ).toString()
+
+        val countdownPaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            color = inkArgb
+            textAlign = Paint.Align.CENTER
+            typeface = loadWidgetTypeface(context, CoreUiR.font.google_sans_flex_wide_extrabold)
+            fontFeatureSettings = "tnum"
+            textSize = sizePx * when {
+                countdownText == "Today" -> 0.135f
+                countdownText.length >= 4 -> 0.155f
+                else -> 0.205f
+            }
+        }
+        val maxCountW = sizePx * 0.56f
+        val measuredCountW = countdownPaint.measureText(countdownText)
+        if (measuredCountW > maxCountW && measuredCountW > 0f) {
+            countdownPaint.textSize = countdownPaint.textSize * (maxCountW / measuredCountW)
+        }
+
+        val captionPaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            color = secondaryInkArgb
+            textAlign = Paint.Align.CENTER
+            typeface = loadWidgetTypeface(context, CoreUiR.font.google_sans_flex_medium)
+            textSize = sizePx * 0.064f
+        }
+        val ellipsizedCaption = TextUtils.ellipsize(
+            captionText,
+            captionPaint,
+            sizePx * 0.52f,
+            TextUtils.TruncateAt.END
+        ).toString()
+
+        val countFm = countdownPaint.fontMetrics
+        val countBaseline = cy - (countFm.ascent + countFm.descent) / 2f
+        val serviceBaseline = countBaseline + countFm.ascent - sizePx * 0.035f
+        val captionFm = captionPaint.fontMetrics
+        val captionBaseline = countBaseline + countFm.descent - captionFm.ascent + sizePx * 0.028f
+
+        canvas.drawText(ellipsizedService, cx, serviceBaseline, servicePaint)
+        canvas.drawText(countdownText, cx, countBaseline, countdownPaint)
+        canvas.drawText(ellipsizedCaption, cx, captionBaseline, captionPaint)
+
+        return bitmap
+    }
 
     fun classifySizeTier(minWidthDp: Int, minHeightDp: Int): LivingWidgetSizeTier = when {
         minHeightDp >= 185 -> LivingWidgetSizeTier.TALL_4X3

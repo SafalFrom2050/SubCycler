@@ -27,12 +27,11 @@ import com.subtrack.core.ui.theme.BrandColorHarmonizer
 import java.time.LocalDate
 
 object NotificationHelper {
-    const val CHANNEL_ID = "subtrack_alerts_channel"
+    const val CHANNEL_ID = "subcycler_alerts_channel"
     private const val CHANNEL_NAME = "SubCycler Rotation Alerts"
     private const val CHANNEL_DESC = "Local reminders for subscription cancellation deadlines and re-subscription dates"
 
-    const val PROGRESS_CHANNEL_ID = "subtrack_action_progress_channel_v2"
-    private const val LEGACY_PROGRESS_CHANNEL_ID = "subtrack_action_progress_channel"
+    const val PROGRESS_CHANNEL_ID = "subcycler_action_progress_channel"
     private const val PROGRESS_CHANNEL_NAME = "Active Subscribe & Unsubscribe Progress"
     private const val PROGRESS_CHANNEL_DESC = "Silent active notification while you complete subscribing or unsubscribing"
 
@@ -40,7 +39,7 @@ object NotificationHelper {
     const val ACTION_PROGRESS_NOTIFICATION_ID = 3_000_001
     const val PREVIEW_REMINDER_NOTIFICATION_ID = 4_000_001
     const val PREVIEW_PROGRESS_NOTIFICATION_ID = 4_000_002
-    const val EXTRA_OPEN_SUBSCRIPTION_ID = "com.subtrack.app.extra.OPEN_SUBSCRIPTION_ID"
+    const val EXTRA_OPEN_SUBSCRIPTION_ID = "dif.subcycler.extra.OPEN_SUBSCRIPTION_ID"
 
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -57,7 +56,6 @@ object NotificationHelper {
             }
             notificationManager.createNotificationChannel(alertChannel)
 
-            notificationManager.deleteNotificationChannel(LEGACY_PROGRESS_CHANNEL_ID)
             val progressChannel = NotificationChannel(
                 PROGRESS_CHANNEL_ID,
                 PROGRESS_CHANNEL_NAME,

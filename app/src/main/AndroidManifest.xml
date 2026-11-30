@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Strip unused WorkManager foreground-service declaration so Google Play does not require an FGS policy declaration -->
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE"
+        tools:node="remove" />
 
     <application
         android:name=".SubTrackApplication"
@@ -33,12 +37,9 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="s"
-                    android:scheme="subcycler" />
-                <data
-                    android:host="import"
-                    android:scheme="subcycler" />
+                <data android:scheme="subcycler" />
+                <data android:host="s" />
+                <data android:host="import" />
             </intent-filter>
 
             <!-- Receive shared Stack Card images (offline QR decode), transfer messages, or .subcycler files -->
@@ -204,6 +205,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/next_up_cookie_widget_info" />
         </receiver>
+
+        <!-- Remove unused WorkManager foreground service along with FOREGROUND_SERVICE permission -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            tools:node="remove" />
 
         <!-- Disable default WorkManager Initializer for on-demand Hilt initialization -->
         <provider

@@ -6,7 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import com.subtrack.app.MainActivity
 import com.subtrack.app.R
@@ -104,14 +104,6 @@ class NextUpCookieWidgetProvider : AppWidgetProvider() {
         activeForMood: List<Subscription> = emptyList(),
         isDark: Boolean
     ): RemoteViews {
-        val shellBitmap = ExpressiveWidgetArt.renderNextUpCookieShellBitmap(
-            soonest = soonest,
-            launcherIcon = launcherIcon,
-            isDark = isDark,
-            useStackMood = useStackMood,
-            activeSubscriptionsForMood = activeForMood
-        )
-
         val moodPool = activeForMood.ifEmpty { listOfNotNull(soonest?.subscription) }
         val accent = BrandColorHarmonizer.resolveEffectiveAccentTokens(
             activeSubscriptions = moodPool,
@@ -132,6 +124,42 @@ class NextUpCookieWidgetProvider : AppWidgetProvider() {
         }
         val secondaryInkArgb = (inkArgb and 0x00FFFFFF) or (0xCC shl 24)
 
+        val serviceName: String
+        val countdown: String
+        val caption: String
+        if (soonest != null) {
+            val sub = soonest.subscription
+            serviceName = sub.name
+            countdown = if (soonest.daysRemainingInPhase <= 0) "Today" else "${soonest.daysRemainingInPhase}d"
+            caption = when {
+                soonest.phase == CyclePhase.BLACKOUT && soonest.perBreakSavings > 0.5 -> {
+                    val saved = MoneyFormatter.format(soonest.perBreakSavings, sub.currency, maximumFractionDigits = 0)
+                    "Bank $saved"
+                }
+                soonest.phase == CyclePhase.BLACKOUT -> "of break"
+                sub.isRotating && !soonest.isAutoRenewCancelledForCurrentCycle -> "until cancel"
+                else -> "remaining"
+            }
+        } else {
+            serviceName = "SUBCYCLER"
+            countdown = "+"
+            caption = "Tap to add"
+        }
+
+        val cookieBitmap = ExpressiveWidgetArt.renderNextUpCookieBitmap(
+            context = context,
+            soonest = soonest,
+            serviceName = serviceName,
+            countdownText = countdown,
+            captionText = caption,
+            inkArgb = inkArgb,
+            secondaryInkArgb = secondaryInkArgb,
+            launcherIcon = launcherIcon,
+            isDark = isDark,
+            useStackMood = useStackMood,
+            activeSubscriptionsForMood = activeForMood
+        )
+
         val tapIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             soonest?.subscription?.id?.let { id ->
@@ -146,47 +174,10 @@ class NextUpCookieWidgetProvider : AppWidgetProvider() {
         )
 
         return RemoteViews(context.packageName, R.layout.widget_next_up_cookie).apply {
-            setImageViewBitmap(R.id.cookie_shell, shellBitmap)
+            setViewVisibility(R.id.cookie_preview_text_group, View.GONE)
+            setImageViewBitmap(R.id.cookie_shell, cookieBitmap)
+            setContentDescription(R.id.cookie_shell, "$serviceName, $countdown $caption")
             setOnClickPendingIntent(R.id.cookie_widget_root, tapPendingIntent)
-
-            if (soonest != null) {
-                val sub = soonest.subscription
-                val countdown = if (soonest.daysRemainingInPhase <= 0) "Today" else "${soonest.daysRemainingInPhase}d"
-                val caption = when {
-                    soonest.phase == CyclePhase.BLACKOUT && soonest.perBreakSavings > 0.5 -> {
-                        val saved = MoneyFormatter.format(soonest.perBreakSavings, sub.currency, maximumFractionDigits = 0)
-                        "Bank $saved"
-                    }
-                    soonest.phase == CyclePhase.BLACKOUT -> "of break"
-                    sub.isRotating && !soonest.isAutoRenewCancelledForCurrentCycle -> "until cancel"
-                    else -> "remaining"
-                }
-                setTextViewText(R.id.cookie_service_name, sub.name)
-                setTextColor(R.id.cookie_service_name, secondaryInkArgb)
-
-                setTextViewText(R.id.cookie_countdown, countdown)
-                setTextColor(R.id.cookie_countdown, inkArgb)
-                setTextViewTextSize(
-                    R.id.cookie_countdown,
-                    TypedValue.COMPLEX_UNIT_SP,
-                    when {
-                        countdown == "Today" -> 22f
-                        countdown.length >= 4 -> 26f
-                        else -> 34f
-                    }
-                )
-
-                setTextViewText(R.id.cookie_caption, caption)
-                setTextColor(R.id.cookie_caption, secondaryInkArgb)
-            } else {
-                setTextViewText(R.id.cookie_service_name, "SUBCYCLER")
-                setTextColor(R.id.cookie_service_name, secondaryInkArgb)
-                setTextViewText(R.id.cookie_countdown, "+")
-                setTextColor(R.id.cookie_countdown, inkArgb)
-                setTextViewTextSize(R.id.cookie_countdown, TypedValue.COMPLEX_UNIT_SP, 34f)
-                setTextViewText(R.id.cookie_caption, "Tap to add")
-                setTextColor(R.id.cookie_caption, secondaryInkArgb)
-            }
         }
     }
 

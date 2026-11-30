@@ -122,6 +122,6 @@ class DailyCycleEvaluationWorker @AssistedInject constructor(
     }
 
     companion object {
-        const val UNIQUE_PERIODIC_WORK_NAME = "com.subtrack.app.worker.DailyCycleEvaluationWorker"
+        const val UNIQUE_PERIODIC_WORK_NAME = "dif.subcycler.worker.DailyCycleEvaluationWorker"
     }
 }

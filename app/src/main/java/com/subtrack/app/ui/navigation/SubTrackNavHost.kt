@@ -31,13 +31,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -177,11 +175,12 @@ fun SubTrackApp(
 }
 
 /**
- * Bold Color-Block Material 3 Expressive Launch Splash:
- * 1. Holds the plain canvas until DataStore hydrates `dockMood`, then renders the larger
- *    Color-Block `Cookie12` medallion and swirl emblem cleanly while the underlying screen
- *    finishes its first composition/layout pass so zero main-thread spikes contend with animation.
- * 2. Performs one uninterrupted, GPU-only 360° expressive spin + spring bloom + minimal
+ * Minimal Material 3 Expressive Launch Splash with 2-level depth:
+ * 1. Holds the plain canvas until DataStore hydrates `dockMood`, then presents a softly faded
+ *    `Cookie12` back plane cradling the crisp foreground `SubCyclerSwirlLogo` (with gentle
+ *    elevation separation and zero background clutter or dashed rings) while the underlying screen
+ *    finishes its first composition/layout pass.
+ * 2. Performs one uninterrupted, GPU-only 360° expressive spin + subtle parallax bloom + minimal
  *    `SubCycler` wordmark reveal (zero per-frame recompositions, cached vector paths).
  * 3. Lifts and dissolves smoothly straight into Home's unfurling launch choreography.
  */
@@ -210,8 +209,8 @@ private fun SubCyclerExpressiveSplashOverlay(
     val currentOnFinished by rememberUpdatedState(onSplashFinished)
 
     val rotation = remember { Animatable(0f) }
-    val logoScale = remember { Animatable(if (reducedMotion) 1f else 0.88f) }
-    val medallionScale = remember { Animatable(if (reducedMotion) 1f else 0.82f) }
+    val logoScale = remember { Animatable(if (reducedMotion) 1f else 0.92f) }
+    val medallionScale = remember { Animatable(if (reducedMotion) 1f else 0.86f) }
     val wordmarkProgress = remember { Animatable(0f) }
     val overlayAlpha = remember { Animatable(1f) }
     val overlayScale = remember { Animatable(1f) }
@@ -230,8 +229,8 @@ private fun SubCyclerExpressiveSplashOverlay(
     val launcherAccent = remember(dockMood.launcherIcon, isDark) {
         launcherAccentTokensFor(dockMood.launcherIcon, isDark)
     }
-    val heroMood = remember(dockMood.activeSubscriptions, dockMood.useStackHeroMood, dockMood.launcherIcon, isDark) {
-        BrandColorHarmonizer.resolveHeroMoodPalette(
+    val effectiveAccent = remember(dockMood.activeSubscriptions, dockMood.useStackHeroMood, dockMood.launcherIcon, isDark) {
+        BrandColorHarmonizer.resolveEffectiveAccentTokens(
             activeSubscriptions = dockMood.activeSubscriptions,
             useStackMood = dockMood.useStackHeroMood,
             isDark = isDark,
@@ -240,21 +239,16 @@ private fun SubCyclerExpressiveSplashOverlay(
     }
     val activeSwirlColors = if (morphedToStackMood) stackMoodSwirl else launcherSwirl
     // Keep as State<Color> and read exclusively in draw phase so color morphs trigger 0 recompositions.
+    // Using effective primary keeps the faded outer Cookie12 softly luminous in Dark mode and
+    // softly pastel in Light mode across every theme and Living Stack Mood.
     val stageColorState = animateColorAsState(
-        targetValue = if (morphedToStackMood) heroMood.baseColor else launcherAccent.heroBase,
+        targetValue = if (morphedToStackMood) effectiveAccent.primary else launcherAccent.primary,
         animationSpec = ExpressiveMotion.effectsDefaultColor().orSnapIfReduced(reducedMotion),
         label = "splashStageColor"
     )
-    val stagePopColorState = animateColorAsState(
-        targetValue = if (morphedToStackMood) heroMood.sealColor else launcherAccent.heroPop,
-        animationSpec = ExpressiveMotion.effectsDefaultColor().orSnapIfReduced(reducedMotion),
-        label = "splashStagePopColor"
-    )
     val cookieStageShape = remember { RoundedPolygonShape(ExpressiveMaterialPolygons.Cookie12) }
-    val cornerCloverShape = remember { RoundedPolygonShape(ExpressiveMaterialPolygons.Clover8) }
-    val cornerPebbleShape = remember { RoundedPolygonShape(ExpressiveMaterialPolygons.Pebble) }
-    val cloverAlpha = if (isDark) 0.24f else 0.13f
-    val pebbleAlpha = if (isDark) 0.14f else 0.22f
+    val outerCookieAlpha = if (isDark) 0.17f else 0.14f
+    val logoShadowColor = Color.Black.copy(alpha = if (isDark) 0.42f else 0.14f)
 
     LaunchedEffect(reducedMotion) {
         if (reducedMotion) {
@@ -278,7 +272,7 @@ private fun SubCyclerExpressiveSplashOverlay(
         withFrameNanos { }
         withFrameNanos { }
 
-        // Phase 1: Single uninterrupted expressive bloom + silky 360° settle + wordmark slide-up
+        // Phase 1: Single uninterrupted minimal 2-level parallax bloom + silky 360° settle + wordmark slide-up
         val spinEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
         val medallionJob = launch {
             medallionScale.animateTo(
@@ -320,7 +314,7 @@ private fun SubCyclerExpressiveSplashOverlay(
         currentOnExitStart()
         val liftJob = launch {
             overlayScale.animateTo(
-                targetValue = 1.045f,
+                targetValue = 1.035f,
                 animationSpec = tween(durationMillis = 185, easing = FastOutSlowInEasing)
             )
         }
@@ -343,102 +337,79 @@ private fun SubCyclerExpressiveSplashOverlay(
             .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
-        // Graphic off-corner Bold Color-Block silhouettes (zero blurry gradient fog)
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = 84.dp, y = (-68).dp)
-                .size(236.dp)
-                .graphicsLayer {
-                    rotationZ = rotation.value * 0.08f
-                    scaleX = medallionScale.value
-                    scaleY = medallionScale.value
-                }
-                .expressivePolygonSurface(
-                    shape = cornerCloverShape,
-                    color = { stageColorState.value.copy(alpha = cloverAlpha) }
-                )
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .offset(x = (-76).dp, y = 78.dp)
-                .size(214.dp)
-                .graphicsLayer {
-                    rotationZ = 24f - rotation.value * 0.06f
-                    scaleX = medallionScale.value
-                    scaleY = medallionScale.value
-                }
-                .expressivePolygonSurface(
-                    shape = cornerPebbleShape,
-                    color = { stagePopColorState.value.copy(alpha = pebbleAlpha) }
-                )
-        )
-
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Box(
-                modifier = Modifier.size(206.dp),
+                modifier = Modifier.size(204.dp),
                 contentAlignment = Alignment.Center
             ) {
-                // Larger Flat Color-Block Cookie12 stage medallion + cached Triadic dashed halo
+                // Depth Level 1 (Back): Softly faded scalloped Cookie12 silhouette
                 Box(
                     modifier = Modifier
-                        .size(192.dp)
+                        .size(194.dp)
                         .graphicsLayer {
                             scaleX = medallionScale.value
                             scaleY = medallionScale.value
-                            rotationZ = -rotation.value * 0.14f
+                            rotationZ = -rotation.value * 0.08f
                         }
                         .expressivePolygonSurface(
                             shape = cookieStageShape,
-                            color = { stageColorState.value }
+                            color = { stageColorState.value.copy(alpha = outerCookieAlpha) }
                         )
-                        .drawWithCache {
-                            val inset = 14.dp.toPx()
-                            val ringRadius = (size.minDimension / 2f) - inset
-                            val dashStroke = Stroke(
-                                width = 1.8.dp.toPx(),
-                                pathEffect = PathEffect.dashPathEffect(
-                                    floatArrayOf(7.dp.toPx(), 7.dp.toPx()),
-                                    0f
-                                )
-                            )
-                            onDrawBehind {
-                                drawCircle(
-                                    color = stagePopColorState.value.copy(alpha = 0.80f),
-                                    radius = ringRadius,
-                                    style = dashStroke
-                                )
-                            }
-                        }
                 )
 
-                SubCyclerSwirlLogo(
-                    colors = activeSwirlColors,
-                    size = 118.dp,
-                    cornerRadius = 33.dp,
-                    rotationDegreesProvider = { rotation.value },
-                    contentDescriptionText = "SubCycler loading",
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = logoScale.value
-                        scaleY = logoScale.value
-                    }
-                )
+                // Depth Level 2 (Front): Crisp elevated foreground swirl emblem
+                Box(
+                    modifier = Modifier
+                        .size(114.dp)
+                        .graphicsLayer {
+                            scaleX = logoScale.value
+                            scaleY = logoScale.value
+                        }
+                        .drawBehind {
+                            val shadowRadius = size.minDimension * 0.68f
+                            val shadowCenter = Offset(
+                                x = size.width / 2f,
+                                y = size.height / 2f + (if (isDark) 6.dp else 5.dp).toPx()
+                            )
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        logoShadowColor,
+                                        logoShadowColor.copy(alpha = logoShadowColor.alpha * 0.38f),
+                                        Color.Transparent
+                                    ),
+                                    center = shadowCenter,
+                                    radius = shadowRadius
+                                ),
+                                radius = shadowRadius,
+                                center = shadowCenter
+                            )
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    SubCyclerSwirlLogo(
+                        colors = activeSwirlColors,
+                        size = 114.dp,
+                        cornerRadius = 31.dp,
+                        rotationDegreesProvider = { rotation.value },
+                        contentDescriptionText = "SubCycler loading"
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(22.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             Box(
                 modifier = Modifier.graphicsLayer {
                     val p = wordmarkProgress.value.coerceIn(0f, 1f)
                     alpha = p
-                    translationY = (1f - p) * 12.dp.toPx()
+                    translationY = (1f - p) * 10.dp.toPx()
                 }
             ) {
-                ExpressiveBrandWordmark(fontSize = 34.sp)
+                ExpressiveBrandWordmark(fontSize = 32.sp)
             }
         }
     }

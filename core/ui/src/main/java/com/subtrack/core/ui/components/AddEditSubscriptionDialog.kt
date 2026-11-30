@@ -67,6 +67,14 @@ private enum class SubscriptionFormStep(val label: String) {
     CYCLE("Cycle")
 }
 
+internal fun shouldAutoSaveSubscriptionForm(
+    isEditingExisting: Boolean,
+    hasVisitedSecondStep: Boolean,
+    currentStepIndex: Int
+): Boolean = isEditingExisting ||
+    hasVisitedSecondStep ||
+    currentStepIndex >= SubscriptionFormStep.CYCLE.ordinal
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditSubscriptionDialog(
@@ -106,13 +114,20 @@ fun AddEditSubscriptionDialog(
         mutableIntStateOf(initialStep.coerceIn(0, SubscriptionFormStep.entries.lastIndex))
     }
     var visitedCycleStep by remember {
-        mutableStateOf(initialStep == SubscriptionFormStep.CYCLE.ordinal)
+        mutableStateOf(initialStep >= SubscriptionFormStep.CYCLE.ordinal)
     }
-    LaunchedEffect(currentStep) {
-        if (currentStep == SubscriptionFormStep.CYCLE.ordinal) {
+    fun goToStep(targetStep: Int) {
+        val clamped = targetStep.coerceIn(0, SubscriptionFormStep.entries.lastIndex)
+        if (clamped >= SubscriptionFormStep.CYCLE.ordinal) {
             visitedCycleStep = true
         }
+        currentStep = clamped
     }
+    val isAutoSaveEligible = shouldAutoSaveSubscriptionForm(
+        isEditingExisting = isEditing,
+        hasVisitedSecondStep = visitedCycleStep,
+        currentStepIndex = currentStep
+    )
 
     val initialNameSeed = remember(initialSubscription, initialPreset) {
         initialSubscription?.name ?: initialPreset?.name ?: ""
@@ -330,8 +345,9 @@ fun AddEditSubscriptionDialog(
         }
     }
 
-    // Automatic debounced background save whenever the user updates any field or visits Cycle
-    LaunchedEffect(currentDraftSnapshot) {
+    // Automatic debounced background save once eligible (editing existing, or after reaching Step 2)
+    LaunchedEffect(currentDraftSnapshot, isAutoSaveEligible) {
+        if (!isAutoSaveEligible) return@LaunchedEffect
         val snapshot = currentDraftSnapshot ?: return@LaunchedEffect
         if (snapshot.copy(id = persistedId) == lastSavedSnapshot) return@LaunchedEffect
         delay(280)
@@ -340,6 +356,10 @@ fun AddEditSubscriptionDialog(
 
     fun closeAndFlush() {
         focusManager.clearFocus()
+        if (!isAutoSaveEligible) {
+            onDismiss()
+            return
+        }
         scope.launch {
             val snapshot = currentDraftSnapshot
             if (snapshot != null) {
@@ -546,14 +566,14 @@ fun AddEditSubscriptionDialog(
                                 .clip(RoundedCornerShape(999.dp))
                                 .background(pillBg, RoundedCornerShape(999.dp))
                                 .clickable {
-                                    if (index > 0 && name.trim().isEmpty()) {
+                                    if (index > 0 && !canSave) {
                                         attemptedAdvance = true
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                         return@clickable
                                     }
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     focusManager.clearFocus()
-                                    currentStep = index
+                                    goToStep(index)
                                 },
                             contentAlignment = Alignment.Center
                         ) {
@@ -1035,7 +1055,7 @@ fun AddEditSubscriptionDialog(
                                     }
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     focusManager.clearFocus()
-                                    currentStep = 1
+                                    goToStep(SubscriptionFormStep.CYCLE.ordinal)
                                 },
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1076,7 +1096,7 @@ fun AddEditSubscriptionDialog(
                                     }
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     focusManager.clearFocus()
-                                    currentStep = 1
+                                    goToStep(SubscriptionFormStep.CYCLE.ordinal)
                                 },
                                 modifier = Modifier
                                     .weight(0.42f)
@@ -1125,7 +1145,7 @@ fun AddEditSubscriptionDialog(
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     focusManager.clearFocus()
-                                    currentStep = 0
+                                    goToStep(SubscriptionFormStep.DETAILS.ordinal)
                                 },
                                 modifier = Modifier
                                     .weight(0.38f)

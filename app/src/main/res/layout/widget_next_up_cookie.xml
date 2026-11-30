@@ -6,7 +6,7 @@
     android:background="@android:color/transparent"
     android:foreground="?android:attr/selectableItemBackgroundBorderless">
 
-    <!-- Shape-only organic scalloped cookie silhouette + perimeter progress arc (zero rasterized text) -->
+    <!-- Complete scalloped cookie + progress ring + Google Sans Flex countdown rendered at native DPI -->
     <ImageView
         android:id="@+id/cookie_shell"
         android:layout_width="match_parent"
@@ -15,8 +15,9 @@
         android:scaleType="fitCenter"
         android:src="@drawable/bg_widget_cookie_shell_preview" />
 
-    <!-- Real native TextView countdown stack centered cleanly inside the progress arc -->
+    <!-- Static bold preview text shown only in Android's Widget Picker; hidden once provider updates -->
     <LinearLayout
+        android:id="@+id/cookie_preview_text_group"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
