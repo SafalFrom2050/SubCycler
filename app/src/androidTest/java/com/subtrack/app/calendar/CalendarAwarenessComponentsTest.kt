@@ -2,12 +2,15 @@ package com.subtrack.app.calendar
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.view.KeyEvent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -63,6 +66,44 @@ class CalendarAwarenessComponentsTest {
         compose.onNodeWithText("Local device calendar suggestions", substring = true).assertIsDisplayed()
         compose.onAllNodes(isToggleable())[0].assertIsOff().performClick()
         compose.runOnIdle { assertTrue(requested) }
+    }
+
+    @Test
+    fun supportPagesKeepTheReportDraftAndReturnToAbout() {
+        var dismissed = false
+        compose.setContent {
+            CalendarSettingsSheet(
+                enabled = false,
+                selectedCalendarCount = 0,
+                accessIssue = null,
+                notificationsAvailable = true,
+                onEnabledChange = {},
+                onOpenCalendars = {},
+                onDismiss = { dismissed = true }
+            )
+        }
+
+        compose.onNodeWithText("About & support").performScrollTo().performClick()
+        compose.onNodeWithText("Report a bug").performScrollTo().performClick()
+        compose.onNodeWithText("Open email app").assertIsNotEnabled()
+        compose.onNodeWithText("What happened?").performTextInput("Sample report")
+        compose.onNodeWithText("Steps to reproduce (optional)").performTextInput("Open Settings")
+        compose.onNodeWithText("Open email app").assertIsEnabled()
+        compose.onNodeWithContentDescription("Back to About & support").performClick()
+
+        compose.onNodeWithText("Privacy policy").performScrollTo().performClick()
+        compose.onNodeWithText("Your stack works offline").assertIsDisplayed()
+        compose.onNodeWithText("View full policy online").performScrollTo().assertIsDisplayed()
+        // Send Back to the focused sheet window, which sits above the test activity.
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Report a bug").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        compose.onNodeWithText("Report a bug").performScrollTo().performClick()
+        compose.onNodeWithText("Sample report").assertIsDisplayed()
+        compose.onNodeWithText("Open Settings").performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { assertTrue(!dismissed) }
     }
 
     @Test

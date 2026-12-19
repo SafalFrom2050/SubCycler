@@ -29,8 +29,10 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.subtrack.app.feedback.PlayReviewEffect
 import com.subtrack.app.notification.NotificationHelper
 import com.subtrack.app.ui.LauncherIconController
+import com.subtrack.app.ui.navigation.AppLaunchState
 import com.subtrack.app.ui.navigation.AppViewModel
 import com.subtrack.app.ui.navigation.SubTrackApp
 import com.subtrack.app.widget.SubCyclerWidgets
@@ -66,12 +68,17 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val appViewModel: AppViewModel = hiltViewModel()
+            val launchState by appViewModel.launchState.collectAsStateWithLifecycle()
             val themeMode by appViewModel.themeMode.collectAsStateWithLifecycle()
             val launcherIcon by appViewModel.launcherIcon.collectAsStateWithLifecycle()
             val dockMood by appViewModel.dockMood.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
             var isSplashDismissed by remember { mutableStateOf(false) }
             var hasCompletedInitialWidgetSync by remember { mutableStateOf(false) }
+            PlayReviewEffect(
+                activity = this@MainActivity,
+                canPrompt = isSplashDismissed && launchState == AppLaunchState.MAIN_CONTENT
+            )
             val useDarkTheme = when (themeMode) {
                 AppThemeMode.SYSTEM -> systemDark
                 AppThemeMode.LIGHT -> false

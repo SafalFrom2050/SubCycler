@@ -1233,7 +1233,7 @@ fun AddEditSubscriptionDialog(
 }
 
 @Composable
-private fun dialogTextFieldColors() = OutlinedTextFieldDefaults.colors(
+internal fun dialogTextFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
     focusedBorderColor = MaterialTheme.colorScheme.primary,

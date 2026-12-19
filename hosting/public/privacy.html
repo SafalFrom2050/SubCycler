@@ -3,349 +3,229 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Privacy Policy — SubCycler</title>
-  <meta name="description" content="Privacy Policy for SubCycler (dif.subcycler), a 100% offline subscription rotation manager for Android." />
-  <meta name="theme-color" content="#00764E" />
+  <title>Privacy policy · SubCycler</title>
+  <meta name="description" content="How SubCycler for Android stores subscriptions, uses calendar access, handles feedback, and lets you delete your data." />
+  <meta name="theme-color" content="#f5f6f5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#101213" media="(prefers-color-scheme: dark)" />
   <style>
     :root {
-      --bg: #f3f5f4;
-      --surface: #ffffff;
-      --surface-soft: #e7ecea;
-      --hero: #00764e;
-      --hero-ink: #ffffff;
-      --accent: #007e54;
-      --accent-soft: #aef6d5;
-      --accent-soft-ink: #022b1c;
-      --pop: #d4ff5e;
-      --pop-ink: #162400;
-      --ink: #0f1413;
-      --muted: #4b5753;
-      --border: #cdd6d2;
+      color-scheme: light dark;
+      --canvas: #f5f6f5;
+      --surface: #fff;
+      --ink: #171d1b;
+      --muted: #414b46;
+      --accent: #0c6b4e;
+      --hero: #cdefe0;
+      --hero-ink: #062f22;
+      --inset: clamp(1rem, 0.625rem + 3vw, 2.5rem);
+      --corner: 1.75rem;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0c0f11;
-        --surface: #161a1d;
-        --surface-soft: #21272b;
-        --hero: #066646;
-        --hero-ink: #ffffff;
-        --accent: #22f09e;
-        --accent-soft: #0b5c40;
-        --accent-soft-ink: #dcfff0;
-        --pop: #d4ff5e;
-        --pop-ink: #162400;
-        --ink: #f2f6f5;
-        --muted: #97a39f;
-        --border: #283036;
+        --canvas: #101213;
+        --surface: #1b1f21;
+        --ink: #f0f5f3;
+        --muted: #becac4;
+        --accent: #7ce6c1;
+        --hero: #133a2e;
+        --hero-ink: #dcfff0;
       }
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .wrap {
-      max-width: 780px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      max-width: 48rem;
+      padding: 1.25rem min(4vw, 2rem) 2.5rem;
+      background: var(--canvas);
+      color: var(--muted);
+      font: 1rem/1.6 system-ui, sans-serif;
+      overflow-wrap: anywhere;
     }
 
-    .topbar {
+    a {
+      color: var(--accent);
+      font-weight: 650;
+      text-underline-offset: 0.2em;
+      outline-offset: 0.25rem;
+    }
+
+    .masthead {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      margin: 0 0.375rem 1.25rem;
+      font-size: 0.875rem;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 0.625rem;
+      min-height: 3rem;
       text-decoration: none;
       color: var(--ink);
-      font-weight: 800;
-      font-size: 1.2rem;
-      letter-spacing: -0.02em;
+      font-size: 1.375rem;
+      letter-spacing: -0.04em;
+      font-weight: 850;
     }
 
-    .brand span {
-      color: var(--accent);
-    }
+    .brand span span { color: var(--accent); font-weight: 650; }
 
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent-soft-ink);
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
-    .hero {
+    header {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border-radius: 2rem;
       background: var(--hero);
       color: var(--hero-ink);
-      border-radius: 28px;
-      padding: 28px 26px;
-      margin-bottom: 22px;
+      padding: var(--inset);
     }
 
-    .hero-eyebrow {
-      font-size: 0.76rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      opacity: 0.85;
-      margin: 0 0 8px;
-    }
-
-    .hero h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.75rem, 4vw, 2.3rem);
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-    }
-
-    .hero p {
-      margin: 0;
-      max-width: 60ch;
-      opacity: 0.92;
-      font-size: 0.98rem;
-    }
-
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .meta-chip {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .meta-chip.pop {
-      background: var(--pop);
-      color: var(--pop-ink);
-      font-weight: 800;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 24px;
-      margin-bottom: 14px;
-    }
-
-    .card h2 {
-      margin: 0 0 10px;
-      font-size: 1.15rem;
-      letter-spacing: -0.015em;
-    }
-
-    .card p {
-      margin: 0 0 10px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .card p:last-child {
-      margin-bottom: 0;
-    }
-
-    .card strong {
-      color: var(--ink);
-    }
-
-    ul {
-      margin: 8px 0 0;
-      padding-left: 20px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    li {
-      margin-bottom: 8px;
-    }
-
-    li:last-child {
-      margin-bottom: 0;
-    }
-
-    code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.86em;
-      background: var(--surface-soft);
-      color: var(--ink);
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    a {
+    .petals {
+      position: absolute;
+      z-index: -1;
+      right: -3.5rem;
+      top: -5rem;
+      width: 15rem;
       color: var(--accent);
-      font-weight: 600;
+      opacity: 0.09;
     }
+
+    h1, h2, p { margin: 0; }
+
+    h1 {
+      font-size: clamp(1.5rem, 1.2rem + 4vw, 3.25rem);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+    }
+
+    header p {
+      max-width: 52ch;
+      margin-top: 0.875rem;
+      font-size: clamp(1rem, 0.95rem + 0.5vw, 1.125rem);
+      line-height: 1.5;
+      text-wrap: balance;
+    }
+
+    .stack {
+      display: grid;
+      gap: 2px;
+      margin-top: 1rem;
+    }
+
+    section {
+      background: var(--surface);
+      padding: 1.5rem var(--inset);
+      border-radius: 0.25rem;
+    }
+
+    section:first-child { border-radius: var(--corner) var(--corner) 0.25rem 0.25rem; }
+    section:last-child { border-radius: 0.25rem 0.25rem var(--corner) var(--corner); }
+
+    h2 {
+      color: var(--ink);
+      font-size: clamp(1.125rem, 1rem + 0.65vw, 1.375rem);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 0.5rem;
+    }
+
+    section p { max-width: 65ch; }
+    p + p { margin-top: 0.75rem; }
+    strong { color: var(--ink); }
+    .email { display: inline-block; max-width: 100%; padding-block: 0.625rem; }
 
     footer {
-      margin-top: 28px;
+      margin: 1.25rem 0.5rem 0;
+      font-size: 0.875rem;
       text-align: center;
-      color: var(--muted);
-      font-size: 0.84rem;
     }
   </style>
 </head>
 <body>
-  <main class="wrap">
-    <header class="topbar">
-      <a class="brand" href="/">
-        <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="18" fill="#03261A" />
-          <g transform="translate(32 32)">
-            <path d="M-9 -10 C-7 -24, 3 -27, 10 -21 C20 -14, 22 1, 13 9 C7 14, -3 10, -8 3 C-11 -3, -11 -7, -9 -10 Z" fill="#008A5A" transform="rotate(120)" />
-            <path d="M-9 -10 C-7 -24, 3 -27, 10 -21 C20 -14, 22 1, 13 9 C7 14, -3 10, -8 3 C-11 -3, -11 -7, -9 -10 Z" fill="#22F09E" stroke="#03261A" stroke-width="1.6" transform="rotate(240)" />
-            <path d="M-9 -10 C-7 -24, 3 -27, 10 -21 C20 -14, 22 1, 13 9 C7 14, -3 10, -8 3 C-11 -3, -11 -7, -9 -10 Z" fill="#D4FF5E" stroke="#03261A" stroke-width="1.6" />
-            <circle r="12.8" fill="#03261A" />
-            <rect x="-7" y="-4.2" width="14" height="10" rx="3" fill="none" stroke="#EEFFF7" stroke-width="2.4" />
-            <circle cx="-3.3" cy="-6.2" r="1.5" fill="#EEFFF7" />
-            <circle cx="3.3" cy="-6.2" r="1.5" fill="#EEFFF7" />
-            <path d="M-3.5 1.3 C-1.2 -0.8, 1.2 2.8, 3.5 0.6" fill="none" stroke="#D4FF5E" stroke-width="2" stroke-linecap="round" />
-          </g>
-        </svg>
-        Sub<span>Cycler</span>
-      </a>
-      <span class="pill">100% Offline · Zero Tracking</span>
+  <div class="masthead">
+    <a class="brand" href="/">
+      <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="18" fill="#03261A" />
+        <g transform="translate(32 32)">
+          <path d="M-9 -10 C-7 -24, 3 -27, 10 -21 C20 -14, 22 1, 13 9 C7 14, -3 10, -8 3 C-11 -3, -11 -7, -9 -10 Z" fill="#008A5A" transform="rotate(120)" />
+          <path d="M-9 -10 C-7 -24, 3 -27, 10 -21 C20 -14, 22 1, 13 9 C7 14, -3 10, -8 3 C-11 -3, -11 -7, -9 -10 Z" fill="#22F09E" stroke="#03261A" stroke-width="1.6" transform="rotate(240)" />
+          <path d="M-9 -10 C-7 -24, 3 -27, 10 -21 C20 -14, 22 1, 13 9 C7 14, -3 10, -8 3 C-11 -3, -11 -7, -9 -10 Z" fill="#D4FF5E" stroke="#03261A" stroke-width="1.6" />
+          <circle r="12.8" fill="#03261A" />
+          <rect x="-7" y="-4.2" width="14" height="10" rx="3" fill="none" stroke="#EEFFF7" stroke-width="2.4" />
+          <circle cx="-3.3" cy="-6.2" r="1.5" fill="#EEFFF7" />
+          <circle cx="3.3" cy="-6.2" r="1.5" fill="#EEFFF7" />
+          <path d="M-3.5 1.3 C-1.2 -0.8, 1.2 2.8, 3.5 0.6" fill="none" stroke="#D4FF5E" stroke-width="2" stroke-linecap="round" />
+        </g>
+      </svg>
+      <span>Sub<span>Cycler</span></span>
+    </a>
+    <span>Updated <time datetime="2026-12-19">December 19, 2026</time></span>
+  </div>
+  <main>
+    <header>
+      <svg class="petals" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+        <rect x="20" y="20" width="60" height="60" rx="18" transform="rotate(12 50 50)" />
+        <rect x="20" y="20" width="60" height="60" rx="18" transform="rotate(57 50 50)" />
+      </svg>
+      <h1>Privacy policy</h1>
+      <p>SubCycler stores your subscriptions on your Android device. You can plan your cycles offline without an account, ads, or analytics.</p>
     </header>
 
-    <section class="hero">
-      <p class="hero-eyebrow">Privacy Policy</p>
-      <h1>Your subscription stack never leaves your phone.</h1>
-      <p>
-        SubCycler (<code>dif.subcycler</code>) is built to work completely offline. We do not operate servers for user data, do not request internet access, and do not collect, sell, or share personal information.
-      </p>
-      <div class="meta-row">
-        <span class="meta-chip pop">No INTERNET permission</span>
-        <span class="meta-chip">Package: dif.subcycler</span>
-        <span class="meta-chip">Effective: November 29, 2026</span>
-      </div>
-    </section>
+    <div class="stack">
+      <section>
+        <h2>What stays in the app</h2>
+        <p>SubCycler saves your subscription names, prices, billing dates, schedules, notes, and settings in private app storage. The app has no internet permission. It does not send your stack or usage history to the developer.</p>
+      </section>
+      <section>
+        <h2>Reminders and calendars</h2>
+        <p><strong>Reminders</strong> use notifications and alarms on your device. Android can restart them after a reboot. If you turn off exact alarms, reminders may arrive later.</p>
+        <p><strong>Calendar suggestions</strong> are off by default. With your permission, SubCycler lists calendar names and accounts so you can choose which calendars to use. It reads event titles, times, time zones, and attendance status to suggest changes to your cycles.</p>
+        <p>SubCycler checks events on your device and never edits your calendar. You can turn suggestions off in the app or revoke access in Android Settings.</p>
+      </section>
+      <section>
+        <h2>Backups and sharing</h2>
+        <p>Android may back up your subscriptions and some preferences or transfer them to a new device, depending on your settings. SubCycler excludes calendar selections and the rating timer from these backups and transfers.</p>
+        <p>You can export a file, link, or QR card. Anyone who receives it can read the included data. You can leave out notes and savings history before sharing.</p>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2>1. Who We Are</h2>
-      <p>
-        This Privacy Policy applies to the Android application <strong>SubCycler</strong> (package name <code>dif.subcycler</code>), developed and published by <strong>Safal Sharma</strong>.
-      </p>
-    </section>
+    <div class="stack">
+      <section>
+        <h2>Google Play ratings</h2>
+        <p>SubCycler counts time in the foreground on your device. After at least 20 minutes of use across sessions, it can ask Google Play to show a rating prompt.</p>
+        <p>Google Play handles the prompt and any rating or review you submit. Reviews on the public Play Store are visible to others. You can edit or delete your review in Google Play.</p>
+      </section>
+      <section>
+        <h2>Bug reports</h2>
+        <p>The report form opens a draft in your email app with the text you entered. It does not attach your stack or logs. You decide whether to send it.</p>
+        <p>If you send the report, your email provider handles delivery. Safal Sharma, the developer of SubCycler, receives your email address and message and keeps them as needed to investigate and reply.</p>
+      </section>
+      <section>
+        <h2>Deleting your data</h2>
+        <p>Your subscriptions stay in the app until you delete them. To remove all local data, clear SubCycler’s storage in Android Settings or uninstall the app. Manage backup copies in your device’s backup settings and delete exported files wherever you saved them.</p>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2>2. Data We Collect</h2>
-      <p>
-        <strong>None.</strong> SubCycler does not collect, transmit, store on external servers, or share any personal or device data.
-      </p>
-      <ul>
-        <li><strong>No account or sign-in:</strong> You never create an account or provide an email address, phone number, or payment method.</li>
-        <li><strong>No network access:</strong> SubCycler does not declare the Android <code>INTERNET</code> permission.</li>
-        <li><strong>No analytics, telemetry, or ads:</strong> SubCycler contains zero advertising SDKs, zero third-party analytics, and zero crash-reporting trackers.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>3. Local On-Device Storage</h2>
-      <p>
-        Information you enter in SubCycler—such as subscription names, prices, billing dates, cycle rotation schedules, optional notes, currency preference, and theme/icon settings—is stored exclusively in private local storage on your Android device (Room SQLite database and Android DataStore Preferences).
-      </p>
-    </section>
-
-    <section class="card">
-      <h2>4. Device Permissions &amp; Why They Are Used</h2>
-      <p>
-        SubCycler requests only minimal local permissions needed for on-device reminders and optional local calendar awareness:
-      </p>
-      <ul>
-        <li>
-          <strong>Notifications (<code>POST_NOTIFICATIONS</code>):</strong> Optional runtime permission used solely to show local renewal cancellation reminders, break-end re-subscribe alerts, and user-initiated action progress notifications.
-        </li>
-        <li>
-          <strong>Local Alarms &amp; Reboot Restoration (<code>SCHEDULE_EXACT_ALARM</code>, <code>RECEIVE_BOOT_COMPLETED</code>, <code>VIBRATE</code>):</strong> Used strictly on-device to fire scheduled renewal reminders on time and re-arm local reminders after a device restart. If exact alarms are not granted, SubCycler gracefully falls back to standard inexact local scheduling.
-        </li>
-        <li>
-          <strong>Device Calendar (<code>READ_CALENDAR</code> — Optional, Off by Default):</strong> Requested only if you explicitly enable <em>Calendar-aware suggestions</em> in Settings and select specific calendars. Selected calendars are read strictly locally and read-only to detect upcoming schedule conflicts (such as travel) and suggest pausing or adjusting a cycle. SubCycler never modifies your calendar and never transmits calendar data off your device. You can disable this feature or revoke permission at any time in Settings or Android System Settings.
-        </li>
-        <li>
-          <strong>Background Scheduling Metadata (<code>WAKE_LOCK</code>, <code>ACCESS_NETWORK_STATE</code>):</strong> Standard internal Android <code>WorkManager</code> permissions used to run periodic local cycle evaluations and widget refreshes; SubCycler holds no <code>INTERNET</code> permission and makes zero network requests.
-        </li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>5. Offline Backups, Transfers &amp; Android System Backup</h2>
-      <p>
-        When you choose <strong>Share stack</strong> or <strong>Import stack</strong>, SubCycler creates an offline <code>.subcycler</code> backup file, a local <code>subcycler://</code> transfer link, or a QR Stack Card image directly on your device. That data is shared only through the app or destination you explicitly select in Android's system share sheet, and you may opt to exclude personal notes and savings history before sharing.
-      </p>
-      <p>
-        SubCycler supports standard Android Auto Backup (<code>allowBackup</code>) for your subscription database and core app preferences according to your own Android device backup settings. Local calendar selection preferences are explicitly excluded from cloud and device backup rules.
-      </p>
-    </section>
-
-    <section class="card">
-      <h2>6. Data Retention &amp; Deletion</h2>
-      <p>
-        Because all data is stored locally on your device, you remain in complete control at all times:
-      </p>
-      <ul>
-        <li>Delete any individual subscription directly inside SubCycler.</li>
-        <li>Permanently delete all local app data at any time by clearing SubCycler's storage in <strong>Android Settings &rarr; Apps &rarr; SubCycler &rarr; Storage</strong> or by uninstalling the app.</li>
-      </ul>
-    </section>
-
-    <section class="card">
-      <h2>7. Children's Privacy</h2>
-      <p>
-        SubCycler is a general-audience personal budgeting and subscription scheduling utility and is not directed to children under 13 (or the minimum age required in your jurisdiction). Because SubCycler works 100% offline, we do not knowingly collect personal information from children or any other users.
-      </p>
-    </section>
-
-    <section class="card">
-      <h2>8. Changes to This Policy</h2>
-      <p>
-        If we update SubCycler in ways that affect this Privacy Policy, we will post the revised policy on this page and update the effective date at the top.
-      </p>
-    </section>
-
-    <section class="card">
-      <h2>9. Contact</h2>
-      <p>
-        If you have any questions about this Privacy Policy or SubCycler's privacy practices, please contact the developer:
-      </p>
-      <p>
-        <strong>Developer:</strong> Safal Sharma<br />
-        <strong>Email:</strong> <a href="mailto:safal.sharma.ss@gmail.com">safal.sharma.ss@gmail.com</a>
-      </p>
-    </section>
-
-    <footer>
-      &copy; 2026 Safal Sharma · SubCycler (<code>dif.subcycler</code>) · <a href="/">Home</a>
-    </footer>
+    <div class="stack">
+      <section>
+        <h2>Children’s privacy</h2>
+        <p>SubCycler is a general audience app. It is not directed at children under 13 or the minimum age in your region. The developer does not knowingly collect personal information from children.</p>
+      </section>
+      <section>
+        <h2>Policy updates and contact</h2>
+        <p>This policy covers SubCycler for Android. Changes appear here with a new date at the top of the page.</p>
+        <p>For privacy questions or to request deletion of a support email, contact Safal Sharma.</p>
+        <a class="email" href="mailto:safal.sharma.ss@gmail.com">safal.sharma.ss@gmail.com</a>
+      </section>
+    </div>
   </main>
+  <footer>© 2026 Safal Sharma · SubCycler (<code>dif.subcycler</code>)</footer>
 </body>
 </html>

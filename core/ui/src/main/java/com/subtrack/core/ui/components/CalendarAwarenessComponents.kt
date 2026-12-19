@@ -1,5 +1,6 @@
 package com.subtrack.core.ui.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,6 +40,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -52,8 +55,10 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -63,12 +68,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -85,19 +95,29 @@ import com.subtrack.core.ui.theme.LocalSubCyclerSwirlColors
 import com.subtrack.core.ui.theme.SwirlLogoColors
 import com.subtrack.core.ui.theme.orSnapIfReduced
 import com.subtrack.core.ui.theme.rememberReducedMotionEnabled
+import kotlinx.coroutines.launch
 
 private enum class SettingsPage(val title: String) {
     ROOT("Settings"),
     APPEARANCE("Appearance & Icon"),
     NOTIFICATIONS("Notifications & Calendar"),
-    TRANSFER("Transfer & Backup")
+    TRANSFER("Transfer & Backup"),
+    ABOUT("About & support"),
+    PRIVACY("Privacy policy"),
+    BUG_REPORT("Report a bug");
+
+    val parent: SettingsPage?
+        get() = when (this) {
+            ROOT -> null
+            PRIVACY, BUG_REPORT -> ABOUT
+            else -> ROOT
+        }
 }
 
 /**
  * Multi-Level Nested Offline Settings Sheet using Material 3 Expressive Connected Card Stacks
  * (`28dp` outer radii, `4dp` inner seams, `2dp` gaps, press-blooming `14dp` inner corners).
- * Keeps the root screen compact and zero-scroll while drilling cleanly into Appearance & Icon,
- * Notifications & Calendar, and Transfer & Backup sub-pages.
+ * Groups related settings in sub-pages, using a scrollable layout on smaller screens.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -135,7 +155,10 @@ fun CalendarSettingsSheet(
     val stonePalette = ExpressivePalettes.softStone()
     val rosePalette = ExpressivePalettes.softRose()
 
-    var currentPage by remember { mutableStateOf(SettingsPage.ROOT) }
+    var currentPage by rememberSaveable { mutableStateOf(SettingsPage.ROOT) }
+    val reportDraft = rememberSaveableStateHolder()
+    val scope = rememberCoroutineScope()
+    val parentPage = currentPage.parent
     var showCurrencyPicker by remember { mutableStateOf(false) }
     var pendingCurrencyChange by remember { mutableStateOf<String?>(null) }
 
@@ -155,15 +178,27 @@ fun CalendarSettingsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
         shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         dragHandle = {
             BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.outlineVariant)
         }
     ) {
+        BackHandler {
+            if (parentPage != null) {
+                currentPage = parentPage
+            } else {
+                scope.launch {
+                    sheetState.hide()
+                    if (!sheetState.isVisible) onDismiss()
+                }
+            }
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 26.dp)
@@ -175,26 +210,26 @@ fun CalendarSettingsSheet(
                     .padding(horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (currentPage != SettingsPage.ROOT) {
-                    Surface(
-                        onClick = { currentPage = SettingsPage.ROOT },
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
+                if (parentPage != null) {
+                    IconButton(onClick = { currentPage = parentPage }) {
+                        Box(
+                            modifier = Modifier.size(36.dp)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back to Settings",
+                                contentDescription = "Back to ${parentPage.title}",
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
                     }
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(6.dp))
                 }
                 Text(
                     text = currentPage.title,
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Black,
                     letterSpacing = (-0.5).sp,
@@ -207,7 +242,7 @@ fun CalendarSettingsSheet(
             AnimatedContent(
                 targetState = currentPage,
                 transitionSpec = {
-                    val forward = targetState != SettingsPage.ROOT
+                    val forward = targetState.parent == initialState
                     val dir = if (forward) 1 else -1
                     (slideInHorizontally(pageSlideSpec) { dir * (it / 5) } + fadeIn(pageFadeSpec))
                         .togetherWith(
@@ -360,6 +395,19 @@ fun CalendarSettingsSheet(
                                 }
                             }
 
+                            ExpressiveSectionStack {
+                                SettingsVaultActionRow(
+                                    index = 0,
+                                    count = 1,
+                                    title = SettingsPage.ABOUT.title,
+                                    subtitle = "Privacy, bug reports, and source code",
+                                    icon = Icons.Default.Info,
+                                    badgeShape = ExpressiveClover4Shape,
+                                    palette = skyPalette,
+                                    onClick = { currentPage = SettingsPage.ABOUT }
+                                )
+                            }
+
                             if (!backupMessage.isNullOrBlank()) {
                                 Text(
                                     text = backupMessage,
@@ -369,6 +417,17 @@ fun CalendarSettingsSheet(
                                     modifier = Modifier.padding(horizontal = 6.dp)
                                 )
                             }
+                        }
+
+                        SettingsPage.ABOUT -> AboutSettingsContent(
+                            onOpenPrivacy = { currentPage = SettingsPage.PRIVACY },
+                            onReportBug = { currentPage = SettingsPage.BUG_REPORT }
+                        )
+
+                        SettingsPage.PRIVACY -> PrivacySettingsContent()
+
+                        SettingsPage.BUG_REPORT -> reportDraft.SaveableStateProvider(page) {
+                            BugReportSettingsContent()
                         }
 
                         SettingsPage.APPEARANCE -> {
@@ -955,14 +1014,15 @@ fun CalendarSettingsSheet(
 }
 
 @Composable
-private fun SettingsVaultActionRow(
+internal fun SettingsVaultActionRow(
     index: Int,
     count: Int,
     title: String,
-    subtitle: String,
+    subtitle: String? = null,
     icon: ImageVector,
     badgeShape: Shape,
     palette: ExpressiveTonalPalette,
+    trailingIcon: ImageVector = Icons.Default.ChevronRight,
     onClick: () -> Unit
 ) {
     ExpressiveSectionRow(
@@ -1000,15 +1060,17 @@ private fun SettingsVaultActionRow(
                     fontSize = 13.5.sp,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontSize = 11.5.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (subtitle != null) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 11.5.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             Icon(
-                imageVector = Icons.Default.ChevronRight,
+                imageVector = trailingIcon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(19.dp)

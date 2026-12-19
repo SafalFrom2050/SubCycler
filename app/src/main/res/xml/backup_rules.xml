@@ -3,4 +3,5 @@
    <!-- The calendar DataStore is in the file domain, outside this allowlist. -->
    <include domain="database" path="."/>
    <include domain="sharedpref" path="."/>
+   <exclude domain="sharedpref" path="subcycler_play_review.xml"/>
 </full-backup-content>
